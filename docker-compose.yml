@@ -1,0 +1,49 @@
+services:
+  turistaqr-db:
+    image: postgres:16-alpine
+    container_name: turistaqr-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-turistaqr}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-turistaqr}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - turistaqr-network
+
+  turistaqr-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: turistaqr-backend
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@turistaqr-db:5432/${POSTGRES_DB:-turistaqr}?schema=public
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-turistaqr-assets-574317420991}
+      S3_BASE_URL: ${S3_BASE_URL:-https://turistaqr-assets-574317420991.s3.us-east-1.amazonaws.com}
+    depends_on:
+      turistaqr-db:
+        condition: service_healthy
+    networks:
+      - turistaqr-network
+
+volumes:
+  pgdata:
+    driver: local
+
+networks:
+  turistaqr-network:
+    driver: bridge
