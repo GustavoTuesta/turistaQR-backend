@@ -1,0 +1,293 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Destination {
+  id           String   @id @default(uuid()) @db.Uuid
+  slug         String   @unique
+  name         String
+  country      String   @default("Peru")
+  tagline      String
+  summary      String   @db.Text
+  heroImageUrl String
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  spots            Spot[]
+  gastronomyDishes GastronomyDish[]
+  routes           Route[]
+  hotels           Hotel[]
+
+  @@map("destinations")
+}
+
+model Spot {
+  id            String   @id @default(uuid()) @db.Uuid
+  destinationId String   @db.Uuid
+  slug          String   @unique
+  name          String
+  category      String
+  district      String
+  summary       String   @db.Text
+  description   String   @db.Text
+  latitude      Decimal  @db.Decimal(10, 7)
+  longitude     Decimal  @db.Decimal(10, 7)
+  coverImageUrl String
+  galleryImages String[]
+  schedule      String?
+  admissionFee  String?
+  isAccessible  Boolean  @default(true)
+  isFeatured    Boolean  @default(false)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  destination       Destination            @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  elements          SpotElement[]
+  nearbyRestaurants SpotNearbyRestaurant[]
+  nearbyHotels      SpotNearbyHotel[]
+  routeStops        RouteStop[]
+
+  @@map("spots")
+}
+
+model SpotElement {
+  id          String   @id @default(uuid()) @db.Uuid
+  spotId      String   @db.Uuid
+  title       String
+  description String   @db.Text
+  imageUrl    String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  spot Spot @relation(fields: [spotId], references: [id], onDelete: Cascade)
+
+  @@map("spot_elements")
+}
+
+model Restaurant {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String
+  address    String
+  district   String
+  latitude   Decimal? @db.Decimal(10, 7)
+  longitude  Decimal? @db.Decimal(10, 7)
+  priceRange String?
+  rating     Decimal? @db.Decimal(2, 1)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6)
+
+  spotNearbyRestaurants SpotNearbyRestaurant[]
+  dishRestaurants       DishRestaurant[]
+
+  @@map("restaurants")
+}
+
+model SpotNearbyRestaurant {
+  id             String @id @default(uuid()) @db.Uuid
+  spotId         String @db.Uuid
+  restaurantId   String @db.Uuid
+  distanceMeters Int?
+
+  spot       Spot       @relation(fields: [spotId], references: [id], onDelete: Cascade)
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([spotId, restaurantId])
+  @@map("spot_nearby_restaurants")
+}
+
+model GastronomyDish {
+  id               String   @id @default(uuid()) @db.Uuid
+  destinationId    String   @db.Uuid
+  slug             String   @unique
+  name             String
+  category         String
+  origin           String
+  shortDescription String   @db.Text
+  fullDescription  String   @db.Text
+  coverImageUrl    String
+  isFeatured       Boolean  @default(false)
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
+
+  destination            Destination      @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  ingredients            DishIngredient[]
+  recommendedRestaurants DishRestaurant[]
+
+  @@map("gastronomy_dishes")
+}
+
+model DishIngredient {
+  id         String   @id @default(uuid()) @db.Uuid
+  dishId     String   @db.Uuid
+  name       String
+  isOptional Boolean  @default(false)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  dish GastronomyDish @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@map("dish_ingredients")
+}
+
+model DishRestaurant {
+  id           String @id @default(uuid()) @db.Uuid
+  dishId       String @db.Uuid
+  restaurantId String @db.Uuid
+  notes        String?
+
+  dish       GastronomyDish @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  restaurant Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([dishId, restaurantId])
+  @@map("dish_restaurants")
+}
+
+model Route {
+  id               String   @id @default(uuid()) @db.Uuid
+  destinationId    String   @db.Uuid
+  slug             String   @unique
+  title            String
+  difficulty       String
+  distanceKm       Decimal  @db.Decimal(5, 2)
+  durationMinutes  Int
+  description      String   @db.Text
+  coverImageUrl    String
+  googleMapsNavUrl String?
+  isFeatured       Boolean  @default(false)
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
+
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  stops       RouteStop[]
+
+  @@map("routes")
+}
+
+model RouteStop {
+  id                  String   @id @default(uuid()) @db.Uuid
+  routeId             String   @db.Uuid
+  spotId              String?  @db.Uuid
+  order               Int
+  title               String
+  description         String?  @db.Text
+  latitude            Decimal  @db.Decimal(10, 7)
+  longitude           Decimal  @db.Decimal(10, 7)
+  stopDurationMinutes Int?
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+
+  route Route @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  spot  Spot? @relation(fields: [spotId], references: [id], onDelete: SetNull)
+
+  @@map("route_stops")
+}
+
+model Hotel {
+  id                    String   @id @default(uuid()) @db.Uuid
+  destinationId         String   @db.Uuid
+  slug                  String   @unique
+  name                  String
+  district              String
+  stars                 Int
+  address               String
+  phone                 String?
+  websiteUrl            String?
+  latitude              Decimal  @db.Decimal(10, 7)
+  longitude             Decimal  @db.Decimal(10, 7)
+  coverImageUrl         String
+  pricePerNightEstimate Decimal? @db.Decimal(10, 2)
+  createdAt             DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @db.Timestamptz(6)
+
+  destination Destination       @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  amenities   HotelAmenity[]
+  facilities  HotelFacility[]
+  nearbySpots SpotNearbyHotel[]
+
+  @@map("hotels")
+}
+
+model HotelAmenity {
+  id        String   @id @default(uuid()) @db.Uuid
+  hotelId   String   @db.Uuid
+  name      String
+  icon      String?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@map("hotel_amenities")
+}
+
+model HotelFacility {
+  id          String   @id @default(uuid()) @db.Uuid
+  hotelId     String   @db.Uuid
+  title       String
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@map("hotel_facilities")
+}
+
+model SpotNearbyHotel {
+  id             String @id @default(uuid()) @db.Uuid
+  spotId         String @db.Uuid
+  hotelId        String @db.Uuid
+  distanceMeters Int?
+
+  spot  Spot  @relation(fields: [spotId], references: [id], onDelete: Cascade)
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@unique([spotId, hotelId])
+  @@map("spot_nearby_hotels")
+}
+
+model QrCode {
+  id             String   @id @default(uuid()) @db.Uuid
+  code           String   @unique
+  targetType     String
+  targetSlug     String
+  redirectUri    String
+  plaqueLocation String?
+  scanCount      Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(6)
+
+  scans QrScan[]
+
+  @@map("qr_codes")
+}
+
+model QrScan {
+  id        String   @id @default(uuid()) @db.Uuid
+  qrCodeId  String   @db.Uuid
+  scannedAt DateTime @default(now()) @db.Timestamptz(6)
+  userAgent String?
+  referrer  String?
+
+  qrCode QrCode @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
+
+  @@map("qr_scans")
+}
+
+model Review {
+  id         String   @id @default(uuid()) @db.Uuid
+  targetType String
+  targetSlug String
+  rating     Int
+  authorName String?  @default("Anónimo")
+  comment    String   @db.VarChar(500)
+  isApproved Boolean  @default(true)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([targetType, targetSlug])
+  @@map("reviews")
+}
