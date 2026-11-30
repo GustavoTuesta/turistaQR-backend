@@ -1,0 +1,5 @@
+schema: "1.0"
+project:
+  name: "turistaQR-backend"
+  version: "0.1.0"
+  description: "Backend service for TuristaQR modular monolith API"
