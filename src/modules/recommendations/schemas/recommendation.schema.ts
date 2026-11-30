@@ -21,7 +21,12 @@ export const createRecommendationSchema = z.object({
     .uuid("destinationId must be a valid UUID")
     .optional(),
   imageUrls: z
-    .array(z.string().url("Each imageUrl must be a valid URL"))
+    .array(
+      z.string().refine(
+        (val) => val.startsWith("http://") || val.startsWith("https://") || val.startsWith("/"),
+        { message: "Each imageUrl must be a valid URL or path" }
+      )
+    )
     .max(3, "Cannot upload more than 3 images")
     .optional()
     .default([]),
@@ -49,6 +54,17 @@ export const queryRecommendationsSchema = z.object({
     .string()
     .trim()
     .optional(),
+  userIdentifier: z
+    .string()
+    .trim()
+    .optional(),
 });
 
 export type QueryRecommendationsInput = z.infer<typeof queryRecommendationsSchema>;
+
+export const toggleLikeSchema = z.object({
+  userIdentifier: z.string().trim().min(1).max(100).optional(),
+  action: z.enum(["like", "unlike"]).optional(),
+});
+
+export type ToggleLikeInput = z.infer<typeof toggleLikeSchema>;

@@ -250,6 +250,7 @@ async function main() {
 
   // 6. Hotels (12 hotels) & Amenities / Facilities
   console.log(`Seeding ${hotelsData.length} Hotels with Amenities & Facilities...`);
+  const hotelMap = new Map<string, string>();
   for (const h of hotelsData) {
     const hotel = await prisma.hotel.upsert({
       where: { slug: h.slug },
@@ -282,6 +283,8 @@ async function main() {
       },
     });
 
+    hotelMap.set(h.slug, hotel.id);
+
     // Refresh amenities idempotently
     await prisma.hotelAmenity.deleteMany({
       where: { hotelId: hotel.id },
@@ -310,6 +313,46 @@ async function main() {
           description: f.description,
         })),
       });
+    }
+  }
+
+  // 6.1 Link Spots with Nearby Restaurants and Nearby Hotels
+  console.log("Seeding Spot Nearby Restaurants & Hotels relations...");
+  for (const s of spotsData) {
+    const spotId = spotMap.get(s.slug);
+    if (!spotId) continue;
+
+    await prisma.spotNearbyRestaurant.deleteMany({ where: { spotId } });
+    await prisma.spotNearbyHotel.deleteMany({ where: { spotId } });
+
+    if (s.nearbyRestaurantNames && s.nearbyRestaurantNames.length > 0) {
+      for (const restName of s.nearbyRestaurantNames) {
+        const restaurantId = restaurantMap.get(restName);
+        if (restaurantId) {
+          await prisma.spotNearbyRestaurant.create({
+            data: {
+              spotId,
+              restaurantId,
+              distanceMeters: 300,
+            },
+          });
+        }
+      }
+    }
+
+    if (s.nearbyHotelSlugs && s.nearbyHotelSlugs.length > 0) {
+      for (const hotelSlug of s.nearbyHotelSlugs) {
+        const hotelId = hotelMap.get(hotelSlug);
+        if (hotelId) {
+          await prisma.spotNearbyHotel.create({
+            data: {
+              spotId,
+              hotelId,
+              distanceMeters: 500,
+            },
+          });
+        }
+      }
     }
   }
 

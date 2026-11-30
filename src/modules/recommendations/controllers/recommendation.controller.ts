@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { BadRequestError } from "../../../shared/errors/app-error.js";
-import { uploadToS3 } from "../../../shared/utils/s3-upload.js";
+import { uploadToS3, saveToLocalStorage } from "../../../shared/utils/s3-upload.js";
 import { recommendationService } from "../services/recommendation.service.js";
 
 export class RecommendationController {
@@ -10,11 +10,35 @@ export class RecommendationController {
         throw new BadRequestError("No file uploaded", "BAD_REQUEST");
       }
 
-      const url = await uploadToS3({
-        buffer: req.file.buffer,
-        originalName: req.file.originalname,
-        mimeType: req.file.mimetype,
-      });
+      let url: string;
+      try {
+        url = await uploadToS3({
+          buffer: req.file.buffer,
+          originalName: req.file.originalname,
+          mimeType: req.file.mimetype,
+        });
+      } catch (error: any) {
+        const isCredentialsError =
+          error?.name === "CredentialsProviderError" ||
+          error?.name === "InvalidAccessKeyId" ||
+          error?.Code === "InvalidAccessKeyId" ||
+          error?.name === "NoCredentialsError" ||
+          error?.name === "AccessDenied" ||
+          error?.message?.includes("Could not load credentials") ||
+          error?.message?.includes("Access Key Id") ||
+          process.env.STORAGE_DRIVER === "local";
+
+        if (isCredentialsError) {
+          console.warn(`[RecommendationController] S3 credentials unavailable (${error?.name || error?.Code || error?.message}), falling back to local disk storage.`);
+          url = await saveToLocalStorage({
+            buffer: req.file.buffer,
+            originalName: req.file.originalname,
+            mimeType: req.file.mimetype,
+          });
+        } else {
+          throw error;
+        }
+      }
 
       res.status(201).json({
         success: true,
@@ -44,6 +68,32 @@ export class RecommendationController {
         success: true,
         data: result.data,
         pagination: result.pagination,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async toggleLike(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = String(req.params.id);
+      const headerIdentifier = req.headers["x-user-identifier"];
+      const resolvedIdentifier =
+        req.body?.userIdentifier ||
+        (Array.isArray(headerIdentifier) ? headerIdentifier[0] : headerIdentifier) ||
+        req.ip ||
+        "anonymous";
+      const action = req.body?.action;
+
+      const result = await recommendationService.toggleLike(
+        id,
+        String(resolvedIdentifier),
+        action
+      );
+
+      res.status(200).json({
+        success: true,
+        data: result,
       });
     } catch (error) {
       next(error);

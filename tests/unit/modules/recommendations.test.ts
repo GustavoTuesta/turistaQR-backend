@@ -288,4 +288,70 @@ describe("Recommendations Module - Threat Mitigation & Business Logic", () => {
       });
     });
   });
+
+  describe("POST /api/v1/recommendations/:id/like (Interaction Persistence)", () => {
+    it("should return HTTP 404 when recommendation does not exist", async () => {
+      vi.spyOn(prisma.recommendation, "findUnique").mockResolvedValue(null);
+
+      const response = await request(app)
+        .post("/api/v1/recommendations/a0000000-0000-0000-0000-000000000001/like")
+        .send({ userIdentifier: "user-123" });
+
+      expect(response.status).toBe(404);
+      expect(response.body.success).toBe(false);
+    });
+
+    it("should toggle like to active when interaction does not exist yet", async () => {
+      vi.spyOn(prisma.recommendation, "findUnique")
+        .mockResolvedValueOnce({
+          id: "a0000000-0000-0000-0000-000000000001",
+          likesCount: 0,
+        } as any)
+        .mockResolvedValueOnce({
+          id: "a0000000-0000-0000-0000-000000000001",
+          likesCount: 1,
+        } as any);
+
+      vi.spyOn(prisma.recommendationInteraction, "findUnique").mockResolvedValue(null);
+      vi.spyOn(prisma, "$transaction").mockResolvedValue([{}, {}] as any);
+
+      const response = await request(app)
+        .post("/api/v1/recommendations/a0000000-0000-0000-0000-000000000001/like")
+        .send({ userIdentifier: "user-123" });
+
+      expect(response.status).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(response.body.data.liked).toBe(true);
+      expect(response.body.data.likesCount).toBe(1);
+    });
+
+    it("should toggle like to inactive when interaction already exists", async () => {
+      vi.spyOn(prisma.recommendation, "findUnique")
+        .mockResolvedValueOnce({
+          id: "a0000000-0000-0000-0000-000000000001",
+          likesCount: 1,
+        } as any)
+        .mockResolvedValueOnce({
+          id: "a0000000-0000-0000-0000-000000000001",
+          likesCount: 0,
+        } as any);
+
+      vi.spyOn(prisma.recommendationInteraction, "findUnique").mockResolvedValue({
+        id: "inter-1",
+        recommendationId: "a0000000-0000-0000-0000-000000000001",
+        userIdentifier: "user-123",
+        interactionType: "LIKE",
+      } as any);
+      vi.spyOn(prisma, "$transaction").mockResolvedValue([{}, {}] as any);
+
+      const response = await request(app)
+        .post("/api/v1/recommendations/a0000000-0000-0000-0000-000000000001/like")
+        .send({ userIdentifier: "user-123" });
+
+      expect(response.status).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(response.body.data.liked).toBe(false);
+      expect(response.body.data.likesCount).toBe(0);
+    });
+  });
 });

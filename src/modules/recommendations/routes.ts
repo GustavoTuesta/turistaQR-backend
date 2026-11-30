@@ -1,11 +1,13 @@
-import { Router, Request, Response, NextFunction } from "express";
+import express, { Router, Request, Response, NextFunction } from "express";
 import multer from "multer";
+import path from "node:path";
 import { BadRequestError } from "../../shared/errors/app-error.js";
 import { validateBody, validateQuery } from "../../shared/middleware/validate.js";
 import { recommendationController } from "./controllers/recommendation.controller.js";
 import {
   createRecommendationSchema,
   queryRecommendationsSchema,
+  toggleLikeSchema,
 } from "./schemas/recommendation.schema.js";
 
 const multerUpload = multer({
@@ -44,6 +46,12 @@ function uploadMiddleware(req: Request, res: Response, next: NextFunction): void
 
 export const recommendationRoutes = Router();
 
+// Serve locally uploaded media assets
+recommendationRoutes.use(
+  "/media",
+  express.static(path.resolve(process.cwd(), "uploads", "recommendations"))
+);
+
 recommendationRoutes.post(
   "/upload",
   uploadMiddleware,
@@ -60,4 +68,10 @@ recommendationRoutes.get(
   "/",
   validateQuery(queryRecommendationsSchema),
   recommendationController.getAll
+);
+
+recommendationRoutes.post(
+  "/:id/like",
+  validateBody(toggleLikeSchema),
+  recommendationController.toggleLike
 );

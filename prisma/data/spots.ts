@@ -21,6 +21,8 @@ export interface SpotSeedData {
     imageUrl?: string;
     order: number;
   }[];
+  nearbyRestaurantNames?: string[];
+  nearbyHotelSlugs?: string[];
 }
 
 export const spotsData: SpotSeedData[] = [
@@ -66,6 +68,16 @@ export const spotsData: SpotSeedData[] = [
         description: "Emblemáticos balcones tallados en madera de cedro que caracterizan la arquitectura colonial limeña.",
       },
     ],
+    nearbyRestaurantNames: [
+      "Bar Cordano",
+      "Restaurante del Gran Hotel Bolívar",
+      "Chifa Chung Yion / Salón China",
+      "Huariques de la Alameda Chabuca Granda",
+    ],
+    nearbyHotelSlugs: [
+      "gran-hotel-bolivar",
+      "sheraton-lima-historic-center",
+    ],
   },
   {
     slug: "convento-san-francisco-catacumbas",
@@ -101,6 +113,15 @@ export const spotsData: SpotSeedData[] = [
         description: "Arquerías decoradas con miles de azulejos vidriados traídos de Sevilla en 1620.",
       },
     ],
+    nearbyRestaurantNames: [
+      "Bar Cordano",
+      "Restaurante del Gran Hotel Bolívar",
+      "Huariques de la Alameda Chabuca Granda",
+    ],
+    nearbyHotelSlugs: [
+      "gran-hotel-bolivar",
+      "sheraton-lima-historic-center",
+    ],
   },
   {
     slug: "huaca-pucllana",
@@ -135,6 +156,15 @@ export const spotsData: SpotSeedData[] = [
         title: "Parque de Flora y Fauna Nativa",
         description: "Área con perros viringos sin pelo del Perú, camélidos andinos y huertos autóctonos.",
       },
+    ],
+    nearbyRestaurantNames: [
+      "Restaurante Huaca Pucllana",
+      "Panchita",
+      "Maido",
+    ],
+    nearbyHotelSlugs: [
+      "radisson-red-miraflores",
+      "tierra-viva-miraflores-centro",
     ],
   },
   {
@@ -174,6 +204,17 @@ export const spotsData: SpotSeedData[] = [
         description: "Complejo comercial y gastronómico de diseño vanguardista integrado en el acantilado.",
       },
     ],
+    nearbyRestaurantNames: [
+      "La Mar Cebichería",
+      "Mangos Restaurante",
+      "La Rosa Náutica",
+      "Panchita",
+    ],
+    nearbyHotelSlugs: [
+      "belmond-miraflores-park",
+      "jw-marriott-hotel-lima",
+      "radisson-red-miraflores",
+    ],
   },
   {
     slug: "barranco-puente-de-los-suspiros",
@@ -208,6 +249,16 @@ export const spotsData: SpotSeedData[] = [
         title: "Murales de Arte Urbano",
         description: "Galería al aire libre creada por célebres muralistas peruanos e internacionales.",
       },
+    ],
+    nearbyRestaurantNames: [
+      "Isolina Taberna Peruana",
+      "Central Restaurante",
+      "Canta Rana",
+    ],
+    nearbyHotelSlugs: [
+      "hotel-b-relais-chateaux",
+      "casa-republica-barranco",
+      "villa-barranco-ananay",
     ],
   },
   {
@@ -244,6 +295,14 @@ export const spotsData: SpotSeedData[] = [
         description: "Pectorales, coronas y ajuares fúnebres de gobernantes mochicas, chimúes e incas.",
       },
     ],
+    nearbyRestaurantNames: [
+      "Café del Museo Larco",
+      "Antigua Taberna Queirolo",
+    ],
+    nearbyHotelSlugs: [
+      "country-club-lima-hotel",
+      "sheraton-lima-historic-center",
+    ],
   },
   {
     slug: "circuito-magico-del-agua",
@@ -278,6 +337,14 @@ export const spotsData: SpotSeedData[] = [
         title: "Fuente Mágica",
         description: "Expulsa un chorro vertical de agua pura a más de 80 metros de altura.",
       },
+    ],
+    nearbyRestaurantNames: [
+      "El Rincón Que No Conoces",
+      "Bar Cordano",
+    ],
+    nearbyHotelSlugs: [
+      "sheraton-lima-historic-center",
+      "the-westin-lima-hotel",
     ],
   },
   {
@@ -314,6 +381,14 @@ export const spotsData: SpotSeedData[] = [
         description: "Escultura sagrada de madera de lúcumo tallada en dos caras exhibida en el moderno Museo de Sitio.",
       },
     ],
+    nearbyRestaurantNames: [
+      "El Rincón Que No Conoces",
+      "Isolina Taberna Peruana",
+    ],
+    nearbyHotelSlugs: [
+      "belmond-miraflores-park",
+      "the-westin-lima-hotel",
+    ],
   },
   {
     slug: "fortaleza-del-real-felipe",
@@ -348,6 +423,14 @@ export const spotsData: SpotSeedData[] = [
         title: "Museo del Ejército y Parque de Cañones",
         description: "Colección al aire libre de piezas de artillería fundidas en bronce y hierro de los siglos XVII y XVIII.",
       },
+    ],
+    nearbyRestaurantNames: [
+      "La Mar Cebichería",
+      "Canta Rana",
+    ],
+    nearbyHotelSlugs: [
+      "sheraton-lima-historic-center",
+      "gran-hotel-bolivar",
     ],
   },
 ];

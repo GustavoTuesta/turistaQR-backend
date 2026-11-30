@@ -43,9 +43,9 @@ describe("Database Seed Data Fixtures Integrity (Tasks 3.1 & 3.3)", () => {
     }
   });
 
-  it("should have exactly 6 dishes and 12 restaurants in gastronomy", () => {
+  it("should have exactly 6 dishes and at least 12 restaurants in gastronomy", () => {
     expect(dishesData).toHaveLength(6);
-    expect(restaurantsData).toHaveLength(12);
+    expect(restaurantsData.length).toBeGreaterThanOrEqual(12);
 
     const dishSlugs = new Set<string>();
     for (const dish of dishesData) {

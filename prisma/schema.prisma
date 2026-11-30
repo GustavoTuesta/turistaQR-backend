@@ -300,13 +300,28 @@ model Recommendation {
   placeName     String       @db.VarChar(150)
   message       String       @db.Text
   imageUrls     String[]     @default([])
+  likesCount    Int          @default(0)
   status        String       @default("APPROVED") @db.VarChar(20)
   createdAt     DateTime     @default(now()) @db.Timestamptz(6)
   updatedAt     DateTime     @updatedAt @db.Timestamptz(6)
 
   destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  interactions  RecommendationInteraction[]
 
   @@index([destinationId])
   @@index([createdAt(sort: Desc)])
   @@map("recommendations")
+}
+
+model RecommendationInteraction {
+  id               String         @id @default(uuid()) @db.Uuid
+  recommendationId String         @db.Uuid
+  interactionType  String         @default("LIKE") @db.VarChar(20)
+  userIdentifier   String         @default("anonymous") @db.VarChar(100)
+  createdAt        DateTime       @default(now()) @db.Timestamptz(6)
+
+  recommendation   Recommendation @relation(fields: [recommendationId], references: [id], onDelete: Cascade)
+
+  @@unique([recommendationId, userIdentifier, interactionType])
+  @@map("recommendation_interactions")
 }
