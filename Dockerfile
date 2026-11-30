@@ -34,6 +34,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=4000
 
+# Create uploads directory with node ownership for local media storage
+RUN mkdir -p /app/uploads && chown -R node:node /app/uploads
+
 # Mitigation for Container Escape threat: enforce unprivileged user
 USER node
 
