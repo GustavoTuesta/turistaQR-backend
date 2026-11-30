@@ -1,15 +1,15 @@
 import { prisma } from "../../../shared/database/prisma.js";
 import { NotFoundError } from "../../../shared/errors/app-error.js";
+import { isUuid } from "../../../shared/utils/uuid.js";
 
 export class DestinationService {
   async getWelcome(identifier: string) {
+    const where = isUuid(identifier)
+      ? { id: identifier }
+      : { slug: identifier.toLowerCase() };
+
     const destination = await prisma.destination.findFirst({
-      where: {
-        OR: [
-          { id: identifier },
-          { slug: identifier.toLowerCase() },
-        ],
-      },
+      where,
     });
 
     if (!destination) {
@@ -26,13 +26,12 @@ export class DestinationService {
   }
 
   async getDashboard(destinationQuery: string = "lima") {
+    const where = isUuid(destinationQuery)
+      ? { id: destinationQuery }
+      : { slug: destinationQuery.toLowerCase() };
+
     const destination = await prisma.destination.findFirst({
-      where: {
-        OR: [
-          { id: destinationQuery },
-          { slug: destinationQuery.toLowerCase() },
-        ],
-      },
+      where,
       include: {
         spots: {
           take: 5,

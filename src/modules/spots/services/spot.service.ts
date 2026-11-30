@@ -1,6 +1,7 @@
 import { prisma } from "../../../shared/database/prisma.js";
 import { NotFoundError } from "../../../shared/errors/app-error.js";
 import { SpotQuery } from "../schemas/spot.schema.js";
+import { isUuid } from "../../../shared/utils/uuid.js";
 
 export class SpotService {
   async getSpots(query: SpotQuery) {
@@ -23,12 +24,13 @@ export class SpotService {
     }
 
     if (query.cityId) {
-      andConditions.push({
-        OR: [
-          { destinationId: query.cityId },
-          { destination: { slug: query.cityId.toLowerCase() } },
-        ],
-      });
+      if (isUuid(query.cityId)) {
+        andConditions.push({ destinationId: query.cityId });
+      } else {
+        andConditions.push({
+          destination: { slug: query.cityId.toLowerCase() },
+        });
+      }
     }
 
     if (query.search) {
