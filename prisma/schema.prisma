@@ -23,6 +23,7 @@ model Destination {
   gastronomyDishes GastronomyDish[]
   routes           Route[]
   hotels           Hotel[]
+  recommendations  Recommendation[]
 
   @@map("destinations")
 }
@@ -290,4 +291,22 @@ model Review {
 
   @@index([targetType, targetSlug])
   @@map("reviews")
+}
+
+model Recommendation {
+  id            String       @id @default(uuid()) @db.Uuid
+  destinationId String?      @db.Uuid
+  authorName    String       @db.VarChar(100)
+  placeName     String       @db.VarChar(150)
+  message       String       @db.Text
+  imageUrls     String[]     @default([])
+  status        String       @default("APPROVED") @db.VarChar(20)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime     @updatedAt @db.Timestamptz(6)
+
+  destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId])
+  @@index([createdAt(sort: Desc)])
+  @@map("recommendations")
 }

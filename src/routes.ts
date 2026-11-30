@@ -6,6 +6,7 @@ import { routeRoutes } from "./modules/routes/routes.js";
 import { serviceRoutes } from "./modules/services/routes.js";
 import { qrRoutes } from "./modules/qr/routes.js";
 import { reviewRoutes } from "./modules/reviews/routes.js";
+import { recommendationRoutes } from "./modules/recommendations/routes.js";
 
 export const apiRouter = Router();
 
@@ -17,3 +18,4 @@ apiRouter.use("/routes", routeRoutes);
 apiRouter.use("/services", serviceRoutes);
 apiRouter.use("/qr", qrRoutes);
 apiRouter.use("/reviews", reviewRoutes);
+apiRouter.use("/recommendations", recommendationRoutes);

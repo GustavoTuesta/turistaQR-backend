@@ -5,6 +5,7 @@ import { dishesData, restaurantsData } from "../../../prisma/data/gastronomy.js"
 import { routesData } from "../../../prisma/data/routes.js";
 import { hotelsData } from "../../../prisma/data/hotels.js";
 import { qrCodesData } from "../../../prisma/data/qr-codes.js";
+import { recommendationsData } from "../../../prisma/data/recommendations.js";
 
 describe("Database Seed Data Fixtures Integrity (Tasks 3.1 & 3.3)", () => {
   it("should have valid Lima destination data", () => {
@@ -109,6 +110,18 @@ describe("Database Seed Data Fixtures Integrity (Tasks 3.1 & 3.3)", () => {
       qrCodes.add(qr.code);
       expect(qr.redirectUri.startsWith("/")).toBe(true);
       expect(qr.targetSlug).toBeTruthy();
+    }
+  });
+
+  it("should have exactly 3 initial Lima community recommendations", () => {
+    expect(recommendationsData).toHaveLength(3);
+
+    for (const rec of recommendationsData) {
+      expect(rec.authorName).toBeTruthy();
+      expect(rec.placeName).toBeTruthy();
+      expect(rec.message.length).toBeGreaterThanOrEqual(10);
+      expect(rec.imageUrls.length).toBeGreaterThan(0);
+      expect(rec.status).toBe("APPROVED");
     }
   });
 });

@@ -5,6 +5,7 @@ import { dishesData, restaurantsData } from "./data/gastronomy.js";
 import { routesData } from "./data/routes.js";
 import { hotelsData } from "./data/hotels.js";
 import { qrCodesData } from "./data/qr-codes.js";
+import { recommendationsData } from "./data/recommendations.js";
 
 const prisma = new PrismaClient();
 
@@ -333,6 +334,40 @@ async function main() {
         isActive: true,
       },
     });
+  }
+
+  // 8. Community Recommendations
+  console.log(`Seeding ${recommendationsData.length} Community Recommendations...`);
+  for (const rec of recommendationsData) {
+    const existing = await prisma.recommendation.findFirst({
+      where: {
+        authorName: rec.authorName,
+        placeName: rec.placeName,
+      },
+    });
+
+    if (existing) {
+      await prisma.recommendation.update({
+        where: { id: existing.id },
+        data: {
+          destinationId: destination.id,
+          message: rec.message,
+          imageUrls: rec.imageUrls,
+          status: rec.status ?? "APPROVED",
+        },
+      });
+    } else {
+      await prisma.recommendation.create({
+        data: {
+          destinationId: destination.id,
+          authorName: rec.authorName,
+          placeName: rec.placeName,
+          message: rec.message,
+          imageUrls: rec.imageUrls,
+          status: rec.status ?? "APPROVED",
+        },
+      });
+    }
   }
 
   console.log("✅ Seeding completed successfully!");
