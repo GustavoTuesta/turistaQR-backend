@@ -482,6 +482,7 @@ export class AdminService {
                 create: data.ingredients.map((ing: any) => ({
                   name: ing.name,
                   isOptional: ing.isOptional ?? false,
+                  imageUrl: ing.imageUrl ?? null,
                 })),
               }
             : undefined,
@@ -525,6 +526,7 @@ export class AdminService {
                 dishId: id,
                 name: ing.name,
                 isOptional: ing.isOptional ?? false,
+                imageUrl: ing.imageUrl ?? null,
               })),
             });
           }
@@ -625,6 +627,7 @@ export class AdminService {
                   order: stop.order ?? idx + 1,
                   title: stop.title,
                   description: stop.description ?? null,
+                  imageUrl: stop.imageUrl ?? null,
                   latitude: stop.latitude,
                   longitude: stop.longitude,
                   stopDurationMinutes: stop.stopDurationMinutes ?? null,
@@ -672,6 +675,7 @@ export class AdminService {
                 order: stop.order ?? idx + 1,
                 title: stop.title,
                 description: stop.description ?? null,
+                imageUrl: stop.imageUrl ?? null,
                 latitude: stop.latitude,
                 longitude: stop.longitude,
                 stopDurationMinutes: stop.stopDurationMinutes ?? null,
@@ -779,6 +783,7 @@ export class AdminService {
                 create: data.facilities.map((f: any) => ({
                   title: f.title,
                   description: f.description ?? null,
+                  imageUrl: f.imageUrl ?? null,
                 })),
               }
             : undefined,
@@ -834,6 +839,7 @@ export class AdminService {
                 hotelId: id,
                 title: f.title,
                 description: f.description ?? null,
+                imageUrl: f.imageUrl ?? null,
               })),
             });
           }

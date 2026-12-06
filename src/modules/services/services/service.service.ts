@@ -95,7 +95,8 @@ export class ServiceService {
         id: f.id,
         title: f.title,
         description: f.description || f.title,
-        imageUrl: hotel.coverImageUrl,
+        imageUrl:
+          (f as { imageUrl?: string | null }).imageUrl || hotel.coverImageUrl,
         imageAlt: f.title,
       })),
       contact: {

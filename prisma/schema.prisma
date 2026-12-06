@@ -131,6 +131,7 @@ model DishIngredient {
   dishId     String   @db.Uuid
   name       String
   isOptional Boolean  @default(false)
+  imageUrl   String?
   createdAt  DateTime @default(now()) @db.Timestamptz(6)
 
   dish GastronomyDish @relation(fields: [dishId], references: [id], onDelete: Cascade)
@@ -179,6 +180,7 @@ model RouteStop {
   order               Int
   title               String
   description         String?  @db.Text
+  imageUrl            String?
   latitude            Decimal  @db.Decimal(10, 7)
   longitude           Decimal  @db.Decimal(10, 7)
   stopDurationMinutes Int?
@@ -232,6 +234,7 @@ model HotelFacility {
   hotelId     String   @db.Uuid
   title       String
   description String?  @db.Text
+  imageUrl    String?
   createdAt   DateTime @default(now()) @db.Timestamptz(6)
 
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)

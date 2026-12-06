@@ -76,6 +76,9 @@ export class RouteService {
       include: {
         stops: {
           orderBy: { order: "asc" },
+          include: {
+            spot: { select: { coverImageUrl: true } },
+          },
         },
       },
     });
@@ -89,7 +92,11 @@ export class RouteService {
       title: stop.title,
       description: stop.description || stop.title,
       estimatedTime: `${stop.stopDurationMinutes || 15} min`,
-      imageUrl: route.coverImageUrl,
+      imageUrl:
+        (stop as { imageUrl?: string | null }).imageUrl ||
+        (stop as { spot?: { coverImageUrl?: string | null } | null }).spot
+          ?.coverImageUrl ||
+        route.coverImageUrl,
       imageAlt: stop.title,
       mapsUrl: `https://www.google.com/maps/search/?api=1&query=${stop.latitude},${stop.longitude}`,
     }));

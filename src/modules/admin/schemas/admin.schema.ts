@@ -94,6 +94,7 @@ export const updateRestaurantSchema = createRestaurantSchema.partial();
 const dishIngredientInputSchema = z.object({
   name: z.string().trim().min(1).max(120),
   isOptional: z.boolean().default(false),
+  imageUrl: optionalImageUrlSchema,
 });
 
 const dishRestaurantInputSchema = z.object({
@@ -124,6 +125,7 @@ const routeStopInputSchema = z.object({
   order: z.number().int().min(1),
   title: z.string().trim().min(2).max(150),
   description: z.string().trim().max(2000).nullable().optional(),
+  imageUrl: optionalImageUrlSchema,
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
   stopDurationMinutes: z.number().int().min(1).max(1440).nullable().optional(),
@@ -155,6 +157,7 @@ const hotelAmenityInputSchema = z.object({
 const hotelFacilityInputSchema = z.object({
   title: z.string().trim().min(1).max(120),
   description: z.string().trim().max(1000).nullable().optional(),
+  imageUrl: optionalImageUrlSchema,
 });
 
 export const createHotelSchema = z.object({

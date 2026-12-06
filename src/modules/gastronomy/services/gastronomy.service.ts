@@ -88,7 +88,8 @@ export class GastronomyService {
         id: i.id,
         title: i.name,
         description: i.isOptional ? "Opcional" : "Ingrediente principal",
-        imageUrl: dish.coverImageUrl,
+        imageUrl:
+          (i as { imageUrl?: string | null }).imageUrl || dish.coverImageUrl,
         imageAlt: i.name,
       })),
       restaurants: dish.recommendedRestaurants.map((r) => ({
