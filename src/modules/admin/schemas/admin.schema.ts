@@ -84,6 +84,7 @@ export const createRestaurantSchema = z.object({
   longitude: z.number().min(-180).max(180).nullable().optional(),
   priceRange: z.string().trim().max(40).nullable().optional(),
   rating: z.number().min(0).max(5).nullable().optional(),
+  imageUrl: optionalImageUrlSchema,
 });
 
 export const updateRestaurantSchema = createRestaurantSchema.partial();

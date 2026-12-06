@@ -124,7 +124,9 @@ export class SpotService {
         id: r.restaurant.id,
         name: r.restaurant.name,
         description: `${r.restaurant.district} - ${r.restaurant.address}`,
-        imageUrl: spot.coverImageUrl,
+        imageUrl:
+          (r.restaurant as { imageUrl?: string | null }).imageUrl ||
+          spot.coverImageUrl,
         imageAlt: r.restaurant.name,
       })),
     };

@@ -95,7 +95,9 @@ export class GastronomyService {
         id: r.restaurant.id,
         name: r.restaurant.name,
         description: r.notes || `${r.restaurant.district} - ${r.restaurant.address}`,
-        imageUrl: dish.coverImageUrl,
+        imageUrl:
+          (r.restaurant as { imageUrl?: string | null }).imageUrl ||
+          dish.coverImageUrl,
         imageAlt: r.restaurant.name,
       })),
     };

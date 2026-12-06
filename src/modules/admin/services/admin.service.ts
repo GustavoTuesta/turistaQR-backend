@@ -404,6 +404,7 @@ export class AdminService {
         longitude: data.longitude ?? null,
         priceRange: data.priceRange ?? null,
         rating: data.rating ?? null,
+        imageUrl: data.imageUrl ?? null,
       },
     });
 

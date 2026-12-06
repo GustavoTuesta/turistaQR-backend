@@ -82,6 +82,7 @@ model Restaurant {
   longitude  Decimal? @db.Decimal(10, 7)
   priceRange String?
   rating     Decimal? @db.Decimal(2, 1)
+  imageUrl   String?
   createdAt  DateTime @default(now()) @db.Timestamptz(6)
   updatedAt  DateTime @updatedAt @db.Timestamptz(6)
 
