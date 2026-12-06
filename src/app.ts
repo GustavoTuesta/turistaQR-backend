@@ -2,7 +2,6 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import express, { Request, Response, NextFunction } from "express";
-import cors from "cors";
 import { prisma } from "./shared/database/prisma.js";
 import { errorHandler } from "./shared/middleware/error-handler.js";
 import { NotFoundError } from "./shared/errors/app-error.js";
@@ -10,8 +9,42 @@ import { apiRouter } from "./routes.js";
 
 export const app = express();
 
-// Security and utility middleware
-app.use(cors());
+// Security and CORS middleware (supports credentialed browser requests and non-Origin probes)
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean)
+  : null;
+
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const origin = req.headers.origin;
+  if (allowedOrigins && allowedOrigins.length > 0) {
+    if (origin && allowedOrigins.includes(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Access-Control-Allow-Credentials", "true");
+    }
+  } else if (origin) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+  } else {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+  }
+
+  res.setHeader("Vary", "Origin");
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+  );
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type,Authorization,Accept,X-User-Identifier"
+  );
+
+  if (req.method === "OPTIONS") {
+    res.status(204).end();
+    return;
+  }
+
+  next();
+});
 app.use(express.json({ limit: "1mb" }));
 
 // Health inspection probe (REQ-PLAT-001)

@@ -36,20 +36,46 @@ export function getExtensionFromMime(mimeType: string, originalName?: string): s
   }
 }
 
+export const ALLOWED_MEDIA_PREFIXES = [
+  "destinations",
+  "sections",
+  "spots",
+  "gastronomy",
+  "routes",
+  "services",
+  "recommendations",
+] as const;
+
+export type MediaPrefix = (typeof ALLOWED_MEDIA_PREFIXES)[number];
+
+export function sanitizeMediaPrefix(prefix?: string): MediaPrefix {
+  const normalized = (prefix || "recommendations").trim().toLowerCase();
+  if ((ALLOWED_MEDIA_PREFIXES as readonly string[]).includes(normalized)) {
+    return normalized as MediaPrefix;
+  }
+  return "recommendations";
+}
+
 export async function saveToLocalStorage(options: UploadOptions): Promise<string> {
   const { buffer, originalName, mimeType, prefix = "recommendations" } = options;
+  const safePrefix = sanitizeMediaPrefix(prefix);
   const ext = getExtensionFromMime(mimeType, originalName);
   const fileName = `${randomUUID()}.${ext}`;
-  const uploadDir = path.resolve(process.cwd(), "uploads", prefix);
+  const uploadDir = path.resolve(process.cwd(), "uploads", safePrefix);
 
   await fs.promises.mkdir(uploadDir, { recursive: true });
   await fs.promises.writeFile(path.join(uploadDir, fileName), buffer);
 
+  const relativePath =
+    safePrefix === "recommendations"
+      ? `/api/v1/recommendations/media/${fileName}`
+      : `/api/v1/media/${safePrefix}/${fileName}`;
+
   const baseUrl = process.env.PUBLIC_API_URL || process.env.API_BASE_URL || "";
   if (baseUrl) {
-    return `${baseUrl.replace(/\/+$/, "")}/api/v1/recommendations/media/${fileName}`;
+    return `${baseUrl.replace(/\/+$/, "")}${relativePath}`;
   }
-  return `/api/v1/recommendations/media/${fileName}`;
+  return relativePath;
 }
 
 export async function uploadToS3(options: UploadOptions): Promise<string> {
@@ -79,9 +105,12 @@ export async function uploadMediaAsset(options: UploadOptions): Promise<string> 
   } catch (error: any) {
     const isCredentialsError =
       error?.name === "CredentialsProviderError" ||
+      error?.name === "InvalidAccessKeyId" ||
+      error?.Code === "InvalidAccessKeyId" ||
       error?.name === "NoCredentialsError" ||
       error?.name === "AccessDenied" ||
       error?.message?.includes("Could not load credentials") ||
+      error?.message?.includes("Access Key Id") ||
       error?.code === "CredentialsError";
 
     if (isCredentialsError) {

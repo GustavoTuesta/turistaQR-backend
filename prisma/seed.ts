@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { hashPassword } from "../src/shared/utils/password.js";
 import { limaDestination } from "./data/destination.js";
 import { spotsData } from "./data/spots.js";
 import { dishesData, restaurantsData } from "./data/gastronomy.js";
@@ -412,6 +413,99 @@ async function main() {
       });
     }
   }
+
+  // 9. Dashboard Sections
+  console.log("Seeding Dashboard Sections...");
+  const defaultSections = [
+    {
+      sectionKey: "spots",
+      title: "Atractivos turísticos",
+      href: "/spots",
+      variant: "photo",
+      imageUrl: "/images/miraflores-Lima_-Peru.webp",
+      imageAlt: "Atractivos turísticos de la ciudad",
+      sortOrder: 1,
+    },
+    {
+      sectionKey: "gastronomy",
+      title: "Gastronomía",
+      href: "/gastronomia",
+      variant: "photo",
+      imageUrl: "/images/dashboard/gastronomia.webp",
+      imageAlt: "Gastronomía tradicional y restaurantes",
+      sortOrder: 2,
+    },
+    {
+      sectionKey: "routes",
+      title: "Mapas y rutas",
+      href: "/routes",
+      variant: "photo",
+      imageUrl: "/images/City-navigation-perspective-map-with-two-point-directional-pin.webp",
+      imageAlt: "Mapas turísticos y circuitos recomendados",
+      sortOrder: 3,
+    },
+    {
+      sectionKey: "services",
+      title: "Servicios turísticos",
+      href: "/services",
+      variant: "photo",
+      imageUrl: "/images/HILTON-LIMA-MIRAFLORES-Updated-2026-Hotel-Reviews-_Peru_.webp",
+      imageAlt: "Servicios de asistencia, transporte y turismo",
+      sortOrder: 4,
+    },
+    {
+      sectionKey: "recommendations",
+      title: "Recomendaciones",
+      href: "/recomendaciones",
+      variant: "banner",
+      imageUrl: null,
+      imageAlt: null,
+      sortOrder: 5,
+    },
+  ];
+
+  for (const sec of defaultSections) {
+    await prisma.dashboardSection.upsert({
+      where: {
+        destinationId_sectionKey: {
+          destinationId: destination.id,
+          sectionKey: sec.sectionKey,
+        },
+      },
+      update: {},
+      create: {
+        destinationId: destination.id,
+        sectionKey: sec.sectionKey,
+        title: sec.title,
+        href: sec.href,
+        variant: sec.variant,
+        imageUrl: sec.imageUrl,
+        imageAlt: sec.imageAlt,
+        sortOrder: sec.sortOrder,
+      },
+    });
+  }
+
+  // 10. Default Admin User
+  const adminEmail = (process.env.ADMIN_EMAIL || "admin@turistaqr.pe").trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || "TuristaQRAdmin2026";
+  const adminName = process.env.ADMIN_NAME || "Administrador TuristaQR";
+
+  console.log(`Seeding Admin User (${adminEmail})...`);
+  await prisma.adminUser.upsert({
+    where: { email: adminEmail },
+    update: {
+      passwordHash: hashPassword(adminPassword),
+      isActive: true,
+    },
+    create: {
+      email: adminEmail,
+      name: adminName,
+      passwordHash: hashPassword(adminPassword),
+      role: "ADMIN",
+      isActive: true,
+    },
+  });
 
   console.log("✅ Seeding completed successfully!");
 }

@@ -1,4 +1,4 @@
-﻿-- CreateTable
+-- CreateTable
 CREATE TABLE "destinations" (
     "id" UUID NOT NULL,
     "slug" TEXT NOT NULL,

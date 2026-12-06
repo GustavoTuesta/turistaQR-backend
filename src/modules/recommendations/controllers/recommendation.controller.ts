@@ -11,32 +11,39 @@ export class RecommendationController {
       }
 
       let url: string;
-      try {
-        url = await uploadToS3({
+      if (process.env.STORAGE_DRIVER === "local") {
+        url = await saveToLocalStorage({
           buffer: req.file.buffer,
           originalName: req.file.originalname,
           mimeType: req.file.mimetype,
         });
-      } catch (error: any) {
-        const isCredentialsError =
-          error?.name === "CredentialsProviderError" ||
-          error?.name === "InvalidAccessKeyId" ||
-          error?.Code === "InvalidAccessKeyId" ||
-          error?.name === "NoCredentialsError" ||
-          error?.name === "AccessDenied" ||
-          error?.message?.includes("Could not load credentials") ||
-          error?.message?.includes("Access Key Id") ||
-          process.env.STORAGE_DRIVER === "local";
-
-        if (isCredentialsError) {
-          console.warn(`[RecommendationController] S3 credentials unavailable (${error?.name || error?.Code || error?.message}), falling back to local disk storage.`);
-          url = await saveToLocalStorage({
+      } else {
+        try {
+          url = await uploadToS3({
             buffer: req.file.buffer,
             originalName: req.file.originalname,
             mimeType: req.file.mimetype,
           });
-        } else {
-          throw error;
+        } catch (error: any) {
+          const isCredentialsError =
+            error?.name === "CredentialsProviderError" ||
+            error?.name === "InvalidAccessKeyId" ||
+            error?.Code === "InvalidAccessKeyId" ||
+            error?.name === "NoCredentialsError" ||
+            error?.name === "AccessDenied" ||
+            error?.message?.includes("Could not load credentials") ||
+            error?.message?.includes("Access Key Id");
+
+          if (isCredentialsError) {
+            console.warn(`[RecommendationController] S3 credentials unavailable (${error?.name || error?.Code || error?.message}), falling back to local disk storage.`);
+            url = await saveToLocalStorage({
+              buffer: req.file.buffer,
+              originalName: req.file.originalname,
+              mimeType: req.file.mimetype,
+            });
+          } else {
+            throw error;
+          }
         }
       }
 

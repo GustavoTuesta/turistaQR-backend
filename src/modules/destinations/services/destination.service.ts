@@ -35,7 +35,7 @@ export class DestinationService {
       include: {
         spots: {
           take: 5,
-          orderBy: { createdAt: "asc" },
+          orderBy: [{ isFeatured: "desc" }, { updatedAt: "desc" }],
         },
         gastronomyDishes: {
           take: 1,
@@ -49,6 +49,9 @@ export class DestinationService {
           take: 1,
           orderBy: { createdAt: "asc" },
         },
+        dashboardSections: {
+          orderBy: { sortOrder: "asc" },
+        },
       },
     });
 
@@ -60,6 +63,18 @@ export class DestinationService {
     const dishes = destination?.gastronomyDishes || [];
     const routes = destination?.routes || [];
     const hotels = destination?.hotels || [];
+
+    const savedSections = (destination as { dashboardSections?: Array<{
+      sectionKey: string;
+      title: string;
+      href: string;
+      variant: string;
+      imageUrl: string | null;
+      imageAlt: string | null;
+      sortOrder: number;
+    }> } | null)?.dashboardSections ?? [];
+
+    const sectionMap = new Map(savedSections.map((s) => [s.sectionKey, s]));
 
     const highlights = spots.length > 0
       ? spots.map((spot) => ({
@@ -77,42 +92,63 @@ export class DestinationService {
           },
         ];
 
+    const spotsSection = sectionMap.get("spots");
+    const gastronomySection = sectionMap.get("gastronomy");
+    const routesSection = sectionMap.get("routes");
+    const servicesSection = sectionMap.get("services");
+    const recommendationsSection = sectionMap.get("recommendations");
+
     const navigationCards = [
       {
         id: "nav-spots",
-        title: "Atractivos turísticos",
+        title: spotsSection?.title || "Atractivos turísticos",
         href: "/spots",
         variant: "photo" as const,
-        imageUrl: spots[0]?.coverImageUrl || fallbackImage,
-        imageAlt: "Atractivos turísticos de la ciudad",
+        imageUrl: spotsSection?.imageUrl || spots[0]?.coverImageUrl || fallbackImage,
+        imageAlt: spotsSection?.imageAlt || "Atractivos turísticos de la ciudad",
+        isCustomImage: Boolean(spotsSection?.imageUrl),
       },
       {
         id: "nav-gastronomia",
-        title: "Gastronomía",
+        title: gastronomySection?.title || "Gastronomía",
         href: "/gastronomia",
         variant: "photo" as const,
-        imageUrl: dishes[0]?.coverImageUrl || fallbackImage,
-        imageAlt: "Gastronomía tradicional y restaurantes",
+        imageUrl:
+          gastronomySection?.imageUrl ||
+          dishes[0]?.coverImageUrl ||
+          fallbackImage,
+        imageAlt:
+          gastronomySection?.imageAlt || "Gastronomía tradicional y restaurantes",
+        isCustomImage: Boolean(gastronomySection?.imageUrl),
       },
       {
         id: "nav-routes",
-        title: "Mapas y rutas",
+        title: routesSection?.title || "Mapas y rutas",
         href: "/routes",
         variant: "photo" as const,
-        imageUrl: routes[0]?.coverImageUrl || fallbackImage,
-        imageAlt: "Mapas turísticos y circuitos recomendados",
+        imageUrl:
+          routesSection?.imageUrl || routes[0]?.coverImageUrl || fallbackImage,
+        imageAlt:
+          routesSection?.imageAlt || "Mapas turísticos y circuitos recomendados",
+        isCustomImage: Boolean(routesSection?.imageUrl),
       },
       {
         id: "nav-services",
-        title: "Servicios turísticos",
+        title: servicesSection?.title || "Servicios turísticos",
         href: "/services",
         variant: "photo" as const,
-        imageUrl: hotels[0]?.coverImageUrl || fallbackImage,
-        imageAlt: "Servicios de asistencia, transporte y turismo",
+        imageUrl:
+          servicesSection?.imageUrl ||
+          hotels[0]?.coverImageUrl ||
+          fallbackImage,
+        imageAlt:
+          servicesSection?.imageAlt ||
+          "Servicios de asistencia, transporte y turismo",
+        isCustomImage: Boolean(servicesSection?.imageUrl),
       },
       {
         id: "nav-recomendaciones",
-        title: "Recomendaciones",
+        title: recommendationsSection?.title || "Recomendaciones",
         href: "/recomendaciones",
         variant: "banner" as const,
       },
